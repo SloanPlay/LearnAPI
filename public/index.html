@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LearnAPI - Aprende peticiones HTTP</title>
+  <style>
+    :root {
+      --bg: #0f172a; --panel: #1e293b; --panel2: #334155;
+      --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8;
+      --get: #22c55e; --post: #3b82f6; --put: #f59e0b;
+      --patch: #a855f7; --delete: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, "Segoe UI", sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+    header {
+      padding: 28px 20px; text-align: center;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+    }
+    header h1 { margin: 0; font-size: 2rem; }
+    header p { margin: 8px 0 0; opacity: .9; }
+    .container { max-width: 1000px; margin: 0 auto; padding: 20px; }
+    section { margin-bottom: 32px; }
+    h2 { border-bottom: 2px solid var(--panel2); padding-bottom: 8px; color: var(--accent); }
+    .card {
+      background: var(--panel); border-radius: 10px; padding: 16px;
+      margin-bottom: 14px; border: 1px solid var(--panel2);
+    }
+    .metodo {
+      display: inline-block; font-weight: bold; font-size: .75rem;
+      padding: 3px 10px; border-radius: 5px; color: #fff; margin-right: 8px;
+      min-width: 62px; text-align: center;
+    }
+    .GET { background: var(--get); } .POST { background: var(--post); }
+    .PUT { background: var(--put); } .PATCH { background: var(--patch); }
+    .DELETE { background: var(--delete); } .ALL { background: #64748b; }
+    code, .ruta { font-family: "Consolas", monospace; }
+    .ruta { color: var(--text); font-size: .95rem; }
+    .desc { color: var(--muted); font-size: .9rem; margin: 6px 0 0; }
+    .tabla { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: .85rem; }
+    .tabla th, .tabla td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--panel2); }
+    .tabla th { color: var(--accent); }
+    /* Playground */
+    .play { background: var(--panel); border-radius: 10px; padding: 18px; border: 1px solid var(--panel2); }
+    .fila { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    select, input, textarea, button {
+      font-family: inherit; font-size: .9rem; padding: 9px 12px;
+      border-radius: 7px; border: 1px solid var(--panel2);
+      background: var(--bg); color: var(--text);
+    }
+    input { flex: 1; min-width: 200px; }
+    textarea { width: 100%; min-height: 90px; resize: vertical; font-family: monospace; }
+    button {
+      background: var(--accent); color: #06283d; font-weight: bold;
+      border: none; cursor: pointer; padding: 9px 20px;
+    }
+    button:hover { opacity: .9; }
+    .btnsec {
+      background: var(--panel2); color: var(--text); font-weight: normal;
+      padding: 6px 12px; font-size: .8rem;
+    }
+    pre {
+      background: #020617; color: #d1fae5; padding: 14px; border-radius: 8px;
+      overflow: auto; max-height: 400px; margin-top: 12px; font-size: .85rem;
+    }
+    .status { font-weight: bold; margin-top: 12px; }
+    label { font-size: .8rem; color: var(--muted); display: block; margin-bottom: 4px; }
+    .ejemplos { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>LearnAPI</h1>
+    <p>Aprende y simula peticiones HTTP: CRUD, status codes, query params y mas.</p>
+  </header>
+
+  <div class="container">
+
+    <!-- PLAYGROUND -->
+    <section>
+      <h2>Simulador de peticiones (Playground)</h2>
+      <div class="play">
+        <p class="desc">Elige un ejemplo o arma tu propia peticion y presiona <b>Enviar</b>.</p>
+        <div class="ejemplos" id="ejemplos"></div>
+        <div class="fila">
+          <select id="metodo">
+            <option>GET</option><option>POST</option><option>PUT</option>
+            <option>PATCH</option><option>DELETE</option>
+          </select>
+          <input id="url" value="/api/usuarios" />
+          <button onclick="enviar()">Enviar</button>
+        </div>
+        <label>Body (JSON) - solo para POST / PUT / PATCH</label>
+        <textarea id="body" placeholder='{ "nombre": "Pedro", "email": "pedro@ejemplo.com", "edad": 30 }'></textarea>
+        <div class="status" id="status"></div>
+        <pre id="salida">La respuesta aparecera aqui...</pre>
+      </div>
+    </section>
+
+    <!-- CRUD -->
+    <section>
+      <h2>1. CRUD de usuarios</h2>
+      <p class="desc">Operaciones basicas sobre el recurso <code>/api/usuarios</code>.</p>
+
+      <div class="card"><span class="metodo GET">GET</span><span class="ruta">/api/usuarios</span>
+        <p class="desc">Lista todos los usuarios. Acepta query params: <code>?edadMin=25&buscar=ana&orden=edad&limite=2</code></p></div>
+      <div class="card"><span class="metodo GET">GET</span><span class="ruta">/api/usuarios/:id</span>
+        <p class="desc">Obtiene un usuario por su id (path param). Devuelve 404 si no existe.</p></div>
+      <div class="card"><span class="metodo POST">POST</span><span class="ruta">/api/usuarios</span>
+        <p class="desc">Crea un usuario. Requiere body JSON con <code>nombre</code> y <code>email</code>. Responde 201.</p></div>
+      <div class="card"><span class="metodo PUT">PUT</span><span class="ruta">/api/usuarios/:id</span>
+        <p class="desc">Reemplaza TODO el usuario. Requiere <code>nombre</code>, <code>email</code> y <code>edad</code>.</p></div>
+      <div class="card"><span class="metodo PATCH">PATCH</span><span class="ruta">/api/usuarios/:id</span>
+        <p class="desc">Actualiza SOLO los campos que envies en el body.</p></div>
+      <div class="card"><span class="metodo DELETE">DELETE</span><span class="ruta">/api/usuarios/:id</span>
+        <p class="desc">Elimina un usuario por su id.</p></div>
+    </section>
+
+    <!-- STATUS -->
+    <section>
+      <h2>2. Codigos de estado (Status Codes)</h2>
+      <div class="card"><span class="metodo GET">GET</span><span class="ruta">/api/status</span>
+        <p class="desc">Devuelve el catalogo completo de codigos HTTP explicados.</p></div>
+      <div class="card"><span class="metodo GET">GET</span><span class="ruta">/api/status/:codigo</span>
+        <p class="desc">La API responde REALMENTE con ese codigo. Prueba <code>/api/status/404</code>, <code>/api/status/500</code>, <code>/api/status/201</code>.</p></div>
+      <table class="tabla">
+        <tr><th>Familia</th><th>Significado</th><th>Ejemplos</th></tr>
+        <tr><td>2xx</td><td>Exito</td><td>200 OK, 201 Created, 204 No Content</td></tr>
+        <tr><td>3xx</td><td>Redireccion</td><td>301, 302, 304</td></tr>
+        <tr><td>4xx</td><td>Error del cliente</td><td>400, 401, 403, 404, 429</td></tr>
+        <tr><td>5xx</td><td>Error del servidor</td><td>500, 502, 503</td></tr>
+      </table>
+    </section>
+
+    <!-- INSPECCION -->
+    <section>
+      <h2>3. Inspeccion de peticiones</h2>
+      <p class="desc">Herramientas para VER que contiene cada peticion.</p>
+      <div class="card"><span class="metodo ALL">ALL</span><span class="ruta">/api/inspeccion/eco</span>
+        <p class="desc">Devuelve todo lo recibido: metodo, query, headers y body.</p></div>
+      <div class="card"><span class="metodo GET">GET</span><span class="ruta">/api/inspeccion/query</span>
+        <p class="desc">Muestra los query params. Ej: <code>/api/inspeccion/query?nombre=ana&edad=20</code></p></div>
+      <div class="card"><span class="metodo GET">GET</span><span class="ruta">/api/inspeccion/headers</span>
+        <p class="desc">Muestra los headers (encabezados) que enviaste.</p></div>
+      <div class="card"><span class="metodo POST">POST</span><span class="ruta">/api/inspeccion/body</span>
+        <p class="desc">Muestra el body (cuerpo) JSON que enviaste.</p></div>
+      <div class="card"><span class="metodo GET">GET</span><span class="ruta">/api/inspeccion/params/:categoria/:id</span>
+        <p class="desc">Muestra los path params. Ej: <code>/api/inspeccion/params/libros/42</code></p></div>
+    </section>
+
+    <section>
+      <h2>Conceptos clave</h2>
+      <table class="tabla">
+        <tr><th>Concepto</th><th>Descripcion</th><th>Ejemplo</th></tr>
+        <tr><td>Path param</td><td>Parte variable de la ruta</td><td>/api/usuarios/<b>1</b></td></tr>
+        <tr><td>Query param</td><td>Filtros despues del <code>?</code></td><td>/api/usuarios?<b>orden=edad</b></td></tr>
+        <tr><td>Body</td><td>Datos enviados en POST/PUT/PATCH</td><td>{ "nombre": "Ana" }</td></tr>
+        <tr><td>Header</td><td>Metadatos de la peticion</td><td>Content-Type: application/json</td></tr>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    const EJEMPLOS = [
+      { t: "Listar todos", m: "GET", u: "/api/usuarios" },
+      { t: "Filtrar (query)", m: "GET", u: "/api/usuarios?edadMin=25&orden=edad" },
+      { t: "Uno por id", m: "GET", u: "/api/usuarios/1" },
+      { t: "Crear (POST)", m: "POST", u: "/api/usuarios", b: { nombre: "Pedro", email: "pedro@ejemplo.com", edad: 30 } },
+      { t: "Reemplazar (PUT)", m: "PUT", u: "/api/usuarios/1", b: { nombre: "Ana Torres", email: "ana@nuevo.com", edad: 29 } },
+      { t: "Editar (PATCH)", m: "PATCH", u: "/api/usuarios/2", b: { edad: 40 } },
+      { t: "Eliminar", m: "DELETE", u: "/api/usuarios/3" },
+      { t: "No existe (404)", m: "GET", u: "/api/usuarios/999" },
+      { t: "Status 500", m: "GET", u: "/api/status/500" },
+      { t: "Status 201", m: "GET", u: "/api/status/201" },
+      { t: "Eco", m: "GET", u: "/api/inspeccion/eco?demo=1" },
+      { t: "Query params", m: "GET", u: "/api/inspeccion/query?nombre=ana&edad=20" },
+    ];
+
+    const cont = document.getElementById("ejemplos");
+    EJEMPLOS.forEach((e) => {
+      const b = document.createElement("button");
+      b.className = "btnsec";
+      b.textContent = e.t;
+      b.onclick = () => cargar(e);
+      cont.appendChild(b);
+    });
+
+    function cargar(e) {
+      document.getElementById("metodo").value = e.m;
+      document.getElementById("url").value = e.u;
+      document.getElementById("body").value = e.b ? JSON.stringify(e.b, null, 2) : "";
+    }
+
+    async function enviar() {
+      const metodo = document.getElementById("metodo").value;
+      const url = document.getElementById("url").value;
+      const bodyTexto = document.getElementById("body").value.trim();
+      const salida = document.getElementById("salida");
+      const status = document.getElementById("status");
+
+      const opciones = { method: metodo, headers: {} };
+      if (["POST", "PUT", "PATCH"].includes(metodo) && bodyTexto) {
+        opciones.headers["Content-Type"] = "application/json";
+        opciones.body = bodyTexto;
+      }
+
+      status.textContent = "Enviando...";
+      salida.textContent = "";
+      try {
+        const resp = await fetch(url, opciones);
+        const color = resp.ok ? "var(--get)" : "var(--delete)";
+        status.innerHTML = `Status: <span style="color:${color}">${resp.status} ${resp.statusText}</span>`;
+        const datos = await resp.json().catch(() => "(sin cuerpo)");
+        salida.textContent = JSON.stringify(datos, null, 2);
+      } catch (err) {
+        status.textContent = "Error de red";
+        salida.textContent = err.message;
+      }
+    }
+  </script>
+</body>
+</html>

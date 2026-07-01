@@ -1,0 +1,16 @@
+{
+  "name": "learnapi",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js"
+  },
+  "keywords": ["api", "rest", "http", "crud", "aprender", "express"],
+  "author": "",
+  "license": "ISC",
+  "description": "API en Node.js para aprender y simular peticiones HTTP: CRUD, status codes, query params, headers y body.",
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}
